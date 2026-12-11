@@ -1,0 +1,38 @@
+# Project information
+name: 'my_new_project'
+version: '1.0.0'
+config-version: 2
+
+# Connection profile
+profile: 'default'
+
+# Project directory paths
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+# Generated files
+target-path: "target"
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Model materialization settings
+models:
+  my_new_project:
+
+    # Staging layer
+    staging:
+      +materialized: view
+
+    # Intermediate layer
+    intermediate:
+      +materialized: view
+
+    # Gold reporting layer
+    marts:
+      +materialized: table

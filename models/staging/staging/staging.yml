@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_appointments
+    description: "Cleaned and standardized appointment records"
+
+
+    columns:
+      - name: appointment_id
+        description: "Unique identifier for each appointment"
+        data_tests:
+          - unique
+          - not_null
+      
+      - name: appointment_status
+        description: "Standardized appointment status"
+        data_tests:
+          - accepted_values:
+              arguments: 
+                values: ['Completed', 'Cancelled', 'No Show']
+
+      - name: appointment_type
+        description: "Standardized appointment type"
+        data_tests:
+          - accepted_values:
+              arguments: 
+                values: ['Follow Up', 'New Patient']
+
+      - name: practice_id
+        description: "Identifier of the practice associated with the appointment"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_practices')
+                field: practice_id
+    
+
+  - name: stg_practices
+    description: "Practice reference records"
+
+
+    columns: 
+      - name: practice_id
+        description: "Unique identifier for each practice"
+        data_tests: 
+          - unique 
+          - not_null
+
+      - name: practice_name
+        description: "Every practice has a name"
+        data_tests:
+          - not_null
+          
+
+
+
+          

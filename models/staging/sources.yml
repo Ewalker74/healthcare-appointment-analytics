@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: healthcare_access
+    schema: bronze
+
+    tables:
+      - name: appointments
+      - name: practices

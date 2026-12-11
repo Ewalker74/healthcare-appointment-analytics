@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: fct_monthly_practice_appointments
+    description: "Appointments aggregated by practice and month"
+
+    columns:
+      - name: practice_id
+        description: "Identifier for each practice"
+        data_tests:
+          - not_null
+
+      - name: appointment_month
+        description: "Month of each appointment"
+        data_tests:
+          - not_null

@@ -1,0 +1,53 @@
+version: 2
+
+
+models:
+  - name: int_appointments_enriched
+    description: "Appointment records enriched with practice level data"
+
+    columns:
+      - name: appointment_id
+        description: "Unique identifier for each appointment"
+        data_tests:
+          - unique 
+          - not_null 
+
+      - name: total_appointments
+        description: "Total appointment flag"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1]
+                quote: false
+
+      - name: completed_appointments
+        description: "Completed appointment flag"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1,0]
+                quote: false
+
+      - name: cancelled_appointments
+        description: "Cancelled appointment flag"
+        data_tests:
+          - accepted_values:
+              arguments: 
+                values: [1,0]
+                quote: false
+
+      - name: no_show_appointments
+        description: "No show appointment flag"
+        data_tests:
+          - accepted_values:
+              arguments: 
+                values: [1,0]
+                quote: false
+
+      - name: new_patient_appointments
+        description: "New patient flag"
+        data_tests:
+          - accepted_values:
+              arguments: 
+                values: [1,0]
+                quote: false
