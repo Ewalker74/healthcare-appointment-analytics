@@ -75,7 +75,7 @@ The Gold model was materialized as a table in Databricks to provide a reporting-
 
 ## dbt Model Dependencies and Data Lineage
 
-The dbt models were developed using the source() and ref() functions to establish dependencies between the raw source data, staging models, intermediate model, and final reporting mart.
+The dbt models were developed using the `source()` and `ref()` functions to establish dependencies between the raw source data, staging models, intermediate model, and final reporting mart.
 
 This allows dbt to determine the appropriate order in which the models should be executed and provides visibility into how data flows throughout the pipeline.
 
@@ -96,7 +96,9 @@ Data quality checks were implemented throughout the pipeline to validate:
 * Expected table grain.
 * Consistency of appointment counts following aggregation.
 
-The dbt build command was used to execute the models and their associated data quality tests.
+The generic tests were defined within the YAML files associated with each model layer. Custom SQL tests were developed to perform additional validation of business logic and reporting metrics.
+
+The `dbt build` command was used to execute the models and their associated data quality tests.
 
 All four models and 23 data quality tests completed successfully with no errors or warnings.
 
@@ -108,7 +110,7 @@ All four models and 23 data quality tests completed successfully with no errors 
 
 GitHub was used to manage the development of the dbt models, configuration files, and data quality tests.
 
-Development was performed on a separate branch, with changes committed throughout the development process. A pull request was created to review and merge the completed changes into the main branch.
+Development was performed independently on a separate branch, with changes committed throughout the development process. A pull request was created to review and merge the completed changes into the main branch.
 
 ![GitHub Pull Request](Documentation/github-pull-request.png)
 
