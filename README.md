@@ -2,11 +2,11 @@
 
 ## Project Overview
 
-This project focuses on building an end-to-end data pipeline using Databricks, SQL and Power BI to analyze healthcare appointment activity.
+This project focuses on building an end-to-end data pipeline using Databricks, SQL, dbt, and Power BI to analyze healthcare appointment activity.
 
 The goal was to take raw appointment data, clean and transform it, and create a reporting-ready dataset to analyze appointment volume, scheduling lead times, and performance across practices and service lines.
 
-This project processes data through bronze, silver, and gold layers.
+This project follows a medallion architecture, with data processed through bronze, silver, and gold layers. dbt was used to manage data transformations, model dependencies, and automated data quality testing within Databricks.
 
 **Note:** All data used in this project is synthetic and does not contain actual patient information.
 
@@ -14,6 +14,8 @@ This project processes data through bronze, silver, and gold layers.
 
 * Databricks Free Edition
 * SQL
+* dbt
+* GitHub
 * Power BI Desktop
 
 ## Data Pipeline Architecture
@@ -24,20 +26,42 @@ This project processes data through bronze, silver, and gold layers.
 
 ### Bronze Layer – Data Profiling
 
-The Bronze layer contains the raw source data. Initial profiling was performed to understand the datasets and identify potential data quality issues.
+The Bronze layer contains the raw appointment and practice data. Initial profiling was performed using SQL in Databricks to understand the datasets and identify potential data quality issues before developing the transformation models.
 
 The appointments dataset contained 12,008 records. Profiling identified eight duplicate appointment IDs, missing values, and inconsistent appointment status and type values.
 
-### Silver Layer – Data Cleaning and Enrichment
+The practices dataset contained 10 records, with no duplicate practice IDs or missing values identified during profiling.
 
-The Silver layer focuses on preparing the data for reporting.
+The findings from this process were used to determine the transformations and data quality checks needed in the downstream dbt models.
+
+[View Data Profiling SQL and Findings](Data%20Profiling/)
+
+### Silver Layer – Staging Models
+
+The staging models were developed using dbt to clean and standardize the raw source data.
 
 * Removed duplicate appointment records.
 * Standardized appointment statuses and types.
 * Converted blank values to NULL where appropriate.
-* Joined appointments to the Practices table to include practice names and service lines.
-* Created flags for appointment statuses and new patient appointments.
+* Prepared practice reference data for downstream transformations.
+* Implemented data quality tests to validate the staging models.
+
+The staging models were materialized as views in Databricks.
+
+[View dbt Staging Models](models/staging/)
+
+### Silver Layer – Intermediate Model
+
+The intermediate model was developed to enrich the appointment data and prepare it for aggregation.
+
+* Joined appointments to the practices staging model to include practice names and service lines.
+* Created flags for completed, cancelled, no-show, and new patient appointments.
 * Calculated scheduling lead days between the scheduled date and appointment date.
+* Maintained the expected grain of one record per appointment ID.
+
+The intermediate model was materialized as a view in Databricks.
+
+[View dbt Intermediate Model](models/intermediate/)
 
 ### Gold Layer – Monthly Appointments Mart
 
@@ -45,41 +69,56 @@ The Gold layer contains the final reporting dataset, with appointment data aggre
 
 The mart includes appointment counts by status, new patient appointments, and scheduling lead-day metrics. Total lead days and valid record counts were retained to allow accurate average calculations in Power BI.
 
-## Data Validation
+The Gold model was materialized as a table in Databricks to provide a reporting-ready dataset.
 
-Data quality checks were performed throughout the pipeline, including record counts, duplicate checks, missing values, and validation of the expected table grain.
+[View dbt Gold Model](models/marts/)
 
-The Gold mart was also reconciled against Silver to confirm that appointment counts and lead-day calculations remained consistent after aggregation.
+## dbt Model Dependencies and Data Lineage
+
+The dbt models were developed using the source() and ref() functions to establish dependencies between the raw source data, staging models, intermediate model, and final reporting mart.
+
+This allows dbt to determine the appropriate order in which the models should be executed and provides visibility into how data flows throughout the pipeline.
+
+![dbt Data Lineage](Documentation/dbt-lineage.png)
+
+## Data Quality and Validation
+
+A total of 23 automated data quality tests were developed using a combination of generic YAML-based tests and custom SQL tests in dbt.
+
+Data quality checks were implemented throughout the pipeline to validate:
+
+* Uniqueness and completeness of key identifiers.
+* Accepted appointment status and type values.
+* Referential integrity between appointments and practices.
+* Record count consistency between staging and intermediate models.
+* Accuracy of calculated appointment flags.
+* Non-negative scheduling lead days.
+* Expected table grain.
+* Consistency of appointment counts following aggregation.
+
+The dbt build command was used to execute the models and their associated data quality tests.
+
+All four models and 23 data quality tests completed successfully with no errors or warnings.
+
+![dbt Build Results](Documentation/dbt-build-results.png)
+
+[View Custom SQL Data Quality Tests](tests/)
+
+## Version Control
+
+GitHub was used to manage the development of the dbt models, configuration files, and data quality tests.
+
+Development was performed on a separate branch, with changes committed throughout the development process. A pull request was created to review and merge the completed changes into the main branch.
+
+![GitHub Pull Request](Documentation/github-pull-request.png)
 
 ## Power BI Dashboard
 
-The Gold appointments mart was connected to Power BI to create an interactive Appointment Performance dashboard.
+The reporting data was used to develop an interactive Appointment Performance dashboard in Power BI.
 
 The dashboard includes total appointments, completion rate, cancellation rate, no-show rate, new patient rate, and average scheduling lead days.
 
 Additional visuals show appointment volume by service line and monthly performance trends. Users can filter the report by year, month, and service line.
-
-
-## Databricks Notebooks
-
-The following notebooks document the data profiling,
-transformations, and validation performed throughout
-the pipeline.
-
-### Bronze
-- [Appointments Profiling](https://ewalker74.github.io/healthcare-appointment-analytics/Databricks%20Notebooks/PP-Bronze%20Appointments%20Profiling.html)
-- [Practices Profiling](https://ewalker74.github.io/healthcare-appointment-analytics/Databricks%20Notebooks/PP-Bronze%20Practices%20Profiling.html)
-
-### Silver
-- [Appointments Staging](https://ewalker74.github.io/healthcare-appointment-analytics/Databricks%20Notebooks/PP-Silver%20Appointments%20Staging.html)
-- [Practices Staging](https://ewalker74.github.io/healthcare-appointment-analytics/Databricks%20Notebooks/PP-Silver%20Practices%20Staging.html)
-- [Appointments Enriched](https://ewalker74.github.io/healthcare-appointment-analytics/Databricks%20Notebooks/PP-Silver%20Appointments%20Enriched.html)
-
-### Gold
-- [Appointments Mart](https://ewalker74.github.io/healthcare-appointment-analytics/Databricks%20Notebooks/PP-Gold%20Appointments%20Mart.html)
-
-
-
 
 ### Dashboard Preview
 
