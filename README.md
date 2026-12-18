@@ -34,7 +34,7 @@ The practices dataset contained 10 records, with no duplicate practice IDs or mi
 
 The findings from this process were used to determine the transformations and data quality checks needed in the downstream dbt models.
 
-[View Data Profiling SQL and Findings](Data%20Profiling/)
+[View Data Profiling SQL and Findings](https://github.com/Ewalker74/healthcare-appointment-analytics/tree/main/Data%20Profiling)
 
 ### Silver Layer – Staging Models
 
@@ -48,7 +48,7 @@ The staging models were developed using dbt to clean and standardize the raw sou
 
 The staging models were materialized as views in Databricks.
 
-[View dbt Staging Models](models/staging/)
+[View dbt Staging Models](https://github.com/Ewalker74/healthcare-appointment-analytics/tree/main/models/staging)
 
 ### Silver Layer – Intermediate Model
 
@@ -61,7 +61,7 @@ The intermediate model was developed to enrich the appointment data and prepare 
 
 The intermediate model was materialized as a view in Databricks.
 
-[View dbt Intermediate Model](models/intermediate/)
+[View dbt Intermediate Model](https://github.com/Ewalker74/healthcare-appointment-analytics/tree/main/models/intermediate)
 
 ### Gold Layer – Monthly Appointments Mart
 
@@ -71,7 +71,7 @@ The mart includes appointment counts by status, new patient appointments, and sc
 
 The Gold model was materialized as a table in Databricks to provide a reporting-ready dataset.
 
-[View dbt Gold Model](models/marts/)
+[View dbt Gold Model](https://github.com/Ewalker74/healthcare-appointment-analytics/tree/main/models/marts)
 
 ## dbt Model Dependencies and Data Lineage
 
@@ -104,7 +104,7 @@ All four models and 23 data quality tests completed successfully with no errors 
 
 ![dbt Build Results](Documentation/dbt-build-results.png)
 
-[View Custom SQL Data Quality Tests](tests/)
+[View Custom SQL Data Quality Tests](https://github.com/Ewalker74/healthcare-appointment-analytics/tree/main/tests)
 
 ## Version Control
 
